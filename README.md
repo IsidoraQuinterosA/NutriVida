@@ -48,10 +48,10 @@ https://github.com/JairoCidM/NutriVida-backend
 
 Ahí están el inicio de sesión con JWT, los usuarios, el catálogo de servicios y categorías, las citas con la regla de horario ocupado (409) y la documentación con Swagger.
 
-- **Sistema desplegado:** http://34.226.215.224:4173
-- **Swagger:** http://34.226.215.224:3000/api/docs
+- **Sistema desplegado:** http://3.80.240.104:4173
+- **Swagger:** http://3.80.240.104:3000/api/docs
 
-Son las direcciones de la EC2 al 29 de noviembre de 2026; la IP cambia si se reinicia el laboratorio de AWS Academy.
+Es la IP de la EC2 al momento de la entrega (29-11-2026). Cambia cada vez que se reinicia el laboratorio de AWS Academy; con la EC2 apagada, Swagger se puede ver con el archivo `openapi-NutriVida.json` en https://editor.swagger.io, como explica el README del backend.
 
 | Vista | Servicio con Axios | Endpoint |
 |---|---|---|
