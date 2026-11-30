@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PlantillaPanel from "../../components/templates/PlantillaPanel";
 import TablaCitas from "../../components/organisms/TablaCitas";
 import CampoSelector from "../../components/molecules/CampoSelector";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
-import { listarCitas } from "../../services/citasService";
+import { listarCitas } from "../../services/citaService";
+import { obtenerMensajeError } from "../../services/api";
 import { agregarNombreNutricionista } from "../../services/nutricionistasService";
 import { ordenarCitas } from "../../utils/fechas";
 
@@ -19,9 +20,19 @@ const opcionesEstado = [
 function CitasAdmin() {
   const navigate = useNavigate();
   const [estado, setEstado] = useState("");
+  const [citas, setCitas] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
   useTituloPagina("Citas");
 
-  const todas = ordenarCitas(listarCitas());
+  useEffect(() => {
+    listarCitas()
+      .then((lista) => setCitas(lista))
+      .catch((falla) => setError(obtenerMensajeError(falla)))
+      .finally(() => setCargando(false));
+  }, []);
+
+  const todas = ordenarCitas(citas);
   const visibles = estado === "" ? todas : todas.filter((cita) => cita.estado === estado);
 
   return (
@@ -38,11 +49,17 @@ function CitasAdmin() {
         />
       </div>
 
-      <TablaCitas
-        citas={agregarNombreNutricionista(visibles)}
-        mensajeVacio="No hay citas con ese estado."
-        onVer={(id) => navigate("/admin/citas/" + id)}
-      />
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+
+      {cargando ? (
+        <p role="status">Cargando citas...</p>
+      ) : (
+        <TablaCitas
+          citas={agregarNombreNutricionista(visibles)}
+          mensajeVacio="No hay citas con ese estado."
+          onVer={(id) => navigate("/admin/citas/" + id)}
+        />
+      )}
     </PlantillaPanel>
   );
 }

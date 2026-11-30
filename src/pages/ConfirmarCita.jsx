@@ -8,7 +8,9 @@ import { useTituloPagina } from "../hooks/useTituloPagina";
 import { useSesion } from "../hooks/useSesion";
 import { useSolicitud } from "../hooks/useSolicitud";
 import { listarNutricionistas } from "../services/nutricionistasService";
-import { crearCita } from "../services/citasService";
+import { reservarCita } from "../services/citaService";
+import { obtenerMensajeError } from "../services/api";
+import { crearReservaDto } from "../dto/cita.dto";
 import { fechaHoyISO } from "../utils/fechas";
 
 function ConfirmarCita() {
@@ -23,13 +25,13 @@ function ConfirmarCita() {
     correo: sesion.usuario ? sesion.usuario.correo : "",
   };
 
-  function alConfirmar(datos) {
+  async function alConfirmar(datos) {
     try {
-      const cita = crearCita({ ...datos, servicios: solicitud.items, total: solicitud.total });
+      const cita = await reservarCita(crearReservaDto(datos, solicitud.items));
       solicitud.limpiar();
       navigate("/cita-exitosa", { state: { cita } });
     } catch (error) {
-      navigate("/cita-error", { state: { mensaje: error.message } });
+      navigate("/cita-error", { state: { mensaje: obtenerMensajeError(error) } });
     }
   }
 
@@ -38,12 +40,19 @@ function ConfirmarCita() {
       <Container className="py-5">
         <h1 className="mb-4">Confirmar cita</h1>
 
-        {solicitud.items.length === 0 ? (
+        {solicitud.items.length === 0 && (
           <>
             <p>No tienes servicios en tu solicitud.</p>
             <Boton texto="Ver servicios" onClick={() => navigate("/servicios")} />
           </>
-        ) : (
+        )}
+        {solicitud.items.length > 0 && (!sesion.usuario || sesion.usuario.rol !== "paciente") && (
+          <>
+            <p>Para reservar una cita debes iniciar sesión con tu cuenta de paciente.</p>
+            <Boton texto="Iniciar sesión" onClick={() => navigate("/login")} />
+          </>
+        )}
+        {solicitud.items.length > 0 && sesion.usuario && sesion.usuario.rol === "paciente" && (
           <Row>
             <Col xs={12} lg={7} className="mb-4">
               <FormularioConfirmacion
