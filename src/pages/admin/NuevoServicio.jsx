@@ -1,29 +1,39 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PlantillaPanel from "../../components/templates/PlantillaPanel";
 import FormularioServicio from "../../components/organisms/FormularioServicio";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
-import { crearServicio } from "../../services/serviciosService";
-import { listarCategorias } from "../../services/categoriasService";
+import { crearServicio } from "../../services/servicioService";
+import { listarCategorias } from "../../services/categoriaService";
+import { obtenerMensajeError } from "../../services/api";
+import { crearServicioDto } from "../../dto/catalogo.dto";
 
 function NuevoServicio() {
   const navigate = useNavigate();
+  const [categorias, setCategorias] = useState([]);
   const [errorGeneral, setErrorGeneral] = useState("");
   useTituloPagina("Nuevo servicio");
 
-  function guardar(datos) {
+  useEffect(() => {
+    listarCategorias()
+      .then((lista) => setCategorias(lista))
+      .catch((falla) => setErrorGeneral(obtenerMensajeError(falla)));
+  }, []);
+
+  async function guardar(datos) {
+    setErrorGeneral("");
     try {
-      crearServicio(datos);
+      await crearServicio(crearServicioDto(datos));
       navigate("/admin/servicios");
-    } catch (error) {
-      setErrorGeneral(error.message);
+    } catch (falla) {
+      setErrorGeneral(obtenerMensajeError(falla));
     }
   }
 
   return (
     <PlantillaPanel titulo="Nuevo servicio">
       <FormularioServicio
-        categorias={listarCategorias()}
+        categorias={categorias}
         errorGeneral={errorGeneral}
         onEnviar={guardar}
         onCancelar={() => navigate("/admin/servicios")}
