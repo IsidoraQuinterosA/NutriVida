@@ -3,19 +3,22 @@ import { useNavigate } from "react-router-dom";
 import PlantillaPanel from "../../components/templates/PlantillaPanel";
 import FormularioCategoria from "../../components/organisms/FormularioCategoria";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
-import { crearCategoria } from "../../services/categoriasService";
+import { crearCategoria } from "../../services/categoriaService";
+import { obtenerMensajeError } from "../../services/api";
+import { crearCategoriaDto } from "../../dto/catalogo.dto";
 
 function NuevaCategoria() {
   const navigate = useNavigate();
   const [errorGeneral, setErrorGeneral] = useState("");
   useTituloPagina("Nueva categoría");
 
-  function guardar(datos) {
+  async function guardar(datos) {
+    setErrorGeneral("");
     try {
-      crearCategoria(datos);
+      await crearCategoria(crearCategoriaDto(datos, true));
       navigate("/admin/categorias");
-    } catch (error) {
-      setErrorGeneral(error.message);
+    } catch (falla) {
+      setErrorGeneral(obtenerMensajeError(falla));
     }
   }
 
