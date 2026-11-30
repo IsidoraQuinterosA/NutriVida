@@ -46,7 +46,21 @@ src/
 El frontend consume la API REST de NutriVida (Node.js, Express, PostgreSQL y JWT):
 https://github.com/JairoCidM/NutriVida-backend
 
-Ahí están el inicio de sesión, el registro y la gestión de usuarios, y la documentación con Swagger.
+Ahí están el inicio de sesión con JWT, los usuarios, el catálogo de servicios y categorías, las citas con la regla de horario ocupado (409) y la documentación con Swagger.
+
+- **Sistema desplegado:** http://34.226.215.224:4173
+- **Swagger:** http://34.226.215.224:3000/api/docs
+
+Son las direcciones de la EC2 al 29 de noviembre de 2026; la IP cambia si se reinicia el laboratorio de AWS Academy.
+
+| Vista | Servicio con Axios | Endpoint |
+|---|---|---|
+| Iniciar sesión, Registro, Mi perfil | `authService.js` | `/api/v1/auth/login`, `/register`, `/me` |
+| Admin · Usuarios | `usuarioService.js` | `/api/v1/usuarios` |
+| Servicios, detalle, Categorías, Admin · Servicios y Categorías | `servicioService.js`, `categoriaService.js` | `/api/v1/servicios`, `/api/v1/categorias` |
+| Confirmar cita, Mis citas, Mi agenda, Admin · Citas | `citaService.js` | `/api/v1/citas` |
+
+Las vistas de inicio, ofertas, reportes, servicios críticos, fichas de pacientes y reprogramación de citas todavía usan datos locales.
 
 ## Cómo ejecutar el proyecto
 Primero hay que levantar el backend en la misma EC2, en el puerto 3000, siguiendo su README. Luego:
